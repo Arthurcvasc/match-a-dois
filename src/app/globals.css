@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fundo: #1a0b11;
+  --color-superficie: #2a1219;
+  --color-superficie-2: #351823;
+  --color-borda: #4a2532;
+  --color-texto: #f6ece9;
+  --color-suave: #cdb7b4;
+  --color-acento: #e8798f;
+  --color-acento-forte: #f093a6;
+  --color-n3: #e8798f;
+  --color-n2: #e0a872;
+  --color-n1: #a99be0;
+  --color-n0: #a3949a;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --radius-xl2: 1.25rem;
+}
+
+html {
+  background: var(--color-fundo);
+  color: var(--color-texto);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Foco sempre visível e com contraste. */
+:focus-visible {
+  outline: 2px solid var(--color-acento-forte);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* Desfoque quando o app vai para segundo plano (app switcher, troca de aba). */
+html.oculto main,
+html.oculto footer {
+  filter: blur(28px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .suave {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      transform 160ms ease,
+      opacity 200ms ease;
+  }
+  .suave:active {
+    transform: scale(0.98);
+  }
+  .surgir {
+    animation: surgir 260ms ease-out both;
+  }
+  @keyframes surgir {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
