@@ -49,9 +49,9 @@ Sem as variáveis do Upstash, o servidor usa um armazenamento em memória (só e
 |---|---|
 | `UPSTASH_REDIS_REST_URL` | URL REST do Upstash Redis (também aceita `KV_REST_API_URL`, nome usado pela integração da Vercel) |
 | `UPSTASH_REDIS_REST_TOKEN` | Token REST do Upstash (também aceita `KV_REST_API_TOKEN`) |
+| `REPO_URL` | Opcional. URL do repositório para o rodapé; na Vercel ela é deduzida de `VERCEL_GIT_REPO_OWNER`/`SLUG` |
 
 Se a integração da Vercel gravar as variáveis com prefixo (ex.: `STORAGE_KV_REST_API_URL`), o app encontra o par sozinho. O token só de leitura nunca é usado.
-| `REPO_URL` | Opcional. URL do repositório para o rodapé; na Vercel ela é deduzida de `VERCEL_GIT_REPO_OWNER`/`SLUG` |
 
 ## Testes
 
