@@ -155,6 +155,9 @@ export function armazenamento(): Armazenamento {
   } else if (process.env.NODE_ENV !== "production" || process.env.MAD_ARMAZENAMENTO === "memoria") {
     g.__madDb = new Memoria();
   } else {
+    // Diagnóstico de configuração: só NOMES de variáveis ligadas a banco, nunca valores.
+    const nomes = Object.keys(process.env).filter((k) => /REDIS|KV_|UPSTASH|STORAGE/i.test(k));
+    console.warn("redis ausente; variaveis de banco presentes:", nomes.length ? nomes.join(",") : "nenhuma");
     throw new ArmazenamentoIndisponivel("Redis não configurado");
   }
   return g.__madDb;
