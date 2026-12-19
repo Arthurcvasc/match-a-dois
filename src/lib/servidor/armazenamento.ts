@@ -120,11 +120,37 @@ export function criarMemoria() {
 }
 export type ArmazenamentoMemoria = ReturnType<typeof criarMemoria>;
 
+/**
+ * Acha URL e token REST do Upstash. A integração da Vercel pode gravar as variáveis com um
+ * prefixo escolhido na hora de conectar (ex.: STORAGE_KV_REST_API_URL), então aceitamos qualquer
+ * par com o mesmo prefixo. Nunca usamos o token só de leitura.
+ */
+export function credenciaisRedis(env: Record<string, string | undefined> = process.env): { url: string; token: string } | null {
+  const pares: [string, string][] = [
+    ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"],
+    ["KV_REST_API_URL", "KV_REST_API_TOKEN"],
+  ];
+  for (const [u, t] of pares) {
+    if (env[u] && env[t]) return { url: env[u]!, token: env[t]! };
+  }
+  for (const chave of Object.keys(env).sort()) {
+    for (const [u, t] of pares) {
+      if (chave.endsWith("_" + u)) {
+        const prefixo = chave.slice(0, -u.length);
+        const url = env[chave];
+        const token = env[prefixo + t];
+        if (url && token) return { url, token };
+      }
+    }
+  }
+  return null;
+}
+
 export function armazenamento(): Armazenamento {
   if (g.__madDb) return g.__madDb;
-  const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
-  if (url && token) {
+  const cred = credenciaisRedis();
+  if (cred) {
+    const { url, token } = cred;
     g.__madDb = new Upstash(new Redis({ url, token, automaticDeserialization: false }));
   } else if (process.env.NODE_ENV !== "production" || process.env.MAD_ARMAZENAMENTO === "memoria") {
     g.__madDb = new Memoria();

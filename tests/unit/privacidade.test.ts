@@ -232,3 +232,15 @@ describe("privacidade de ponta a ponta", () => {
     }
   });
 });
+
+describe("credenciais do Redis", () => {
+  it("aceita nomes padrão e com prefixo da integração, nunca o token só de leitura", async () => {
+    const { credenciaisRedis } = await import("@/lib/servidor/armazenamento");
+    expect(credenciaisRedis({})).toBeNull();
+    expect(credenciaisRedis({ KV_REST_API_URL: "https://a", KV_REST_API_TOKEN: "t" })).toEqual({ url: "https://a", token: "t" });
+    expect(
+      credenciaisRedis({ STORAGE_KV_REST_API_URL: "https://b", STORAGE_KV_REST_API_READ_ONLY_TOKEN: "ro", STORAGE_KV_REST_API_TOKEN: "rw" }),
+    ).toEqual({ url: "https://b", token: "rw" });
+    expect(credenciaisRedis({ X_KV_REST_API_URL: "https://c", X_KV_REST_API_READ_ONLY_TOKEN: "ro" })).toBeNull();
+  });
+});
