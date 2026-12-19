@@ -4,6 +4,8 @@ Web app privado para casais. Cada pessoa responde, no próprio celular, um quest
 
 Público: adultos (18+). Linguagem neutra, sem descrição gráfica.
 
+Em produção: https://match-a-dois-one.vercel.app
+
 ## Como a privacidade funciona
 
 São duas camadas independentes.
@@ -61,6 +63,7 @@ npm run test:e2e   # Playwright: dois contextos, fluxo completo, travamento, nov
 ## Deploy na Vercel
 
 1. Importe este repositório na Vercel (framework Next.js, sem configuração extra).
+   Em **Settings → Deployment Protection**, deixe a Vercel Authentication só para *Preview*: o app precisa abrir sem login da Vercel.
 2. Em **Storage → Create Database → Upstash for Redis**, crie o banco e conecte ao projeto. As variáveis entram sozinhas.
 3. Faça o deploy. Todas as chaves no Redis têm TTL igual à validade da rodada.
 
