@@ -149,15 +149,13 @@ export function armazenamento(): Armazenamento {
   if (cred) {
     const { url, token } = cred;
     g.__madDb = new Upstash(new Redis({ url, token, automaticDeserialization: false }));
-  } else if (process.env.NODE_ENV !== "production" || process.env.MAD_ARMAZENAMENTO === "memoria") {
-    g.__madDb = new Memoria();
   } else {
-    // Diagnóstico de configuração: só NOMES de variáveis ligadas a banco, nunca valores.
-    const nomes = Object.keys(process.env).filter(
-      (k) => !/^(VERCEL|NEXT|NODE|AWS|LAMBDA|PATH|HOME|LANG|TZ|PWD)/.test(k) && /REDIS|KV|UPSTASH|STORAGE|REST|_URL$|_TOKEN$/i.test(k),
-    );
-    console.warn("redis ausente; variaveis de banco presentes:", nomes.length ? nomes.join(",") : "nenhuma");
-    throw new ArmazenamentoIndisponivel("Redis não configurado");
+    // Sem Redis: memória da própria função. Funciona enquanto a instância estiver viva
+    // (o polling dos dois celulares a mantém aquecida). Dados somem ao reciclar a instância.
+    if (process.env.NODE_ENV === "production" && process.env.MAD_ARMAZENAMENTO !== "memoria") {
+      console.warn("sem redis: usando memoria da instancia");
+    }
+    g.__madDb = new Memoria();
   }
   return g.__madDb;
 }
