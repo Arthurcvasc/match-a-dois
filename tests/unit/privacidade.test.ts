@@ -242,5 +242,6 @@ describe("credenciais do Redis", () => {
       credenciaisRedis({ STORAGE_KV_REST_API_URL: "https://b", STORAGE_KV_REST_API_READ_ONLY_TOKEN: "ro", STORAGE_KV_REST_API_TOKEN: "rw" }),
     ).toEqual({ url: "https://b", token: "rw" });
     expect(credenciaisRedis({ X_KV_REST_API_URL: "https://c", X_KV_REST_API_READ_ONLY_TOKEN: "ro" })).toBeNull();
+    expect(credenciaisRedis({ MATCH_REST_API_URL: "https://d", MATCH_REST_API_TOKEN: "t2" })).toEqual({ url: "https://d", token: "t2" });
   });
 });

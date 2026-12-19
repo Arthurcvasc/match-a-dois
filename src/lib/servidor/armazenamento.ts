@@ -133,15 +133,12 @@ export function credenciaisRedis(env: Record<string, string | undefined> = proce
   for (const [u, t] of pares) {
     if (env[u] && env[t]) return { url: env[u]!, token: env[t]! };
   }
+  // Prefixo livre: FOO_REST_API_URL + FOO_REST_API_TOKEN, ou FOO_REDIS_REST_URL + FOO_REDIS_REST_TOKEN.
   for (const chave of Object.keys(env).sort()) {
-    for (const [u, t] of pares) {
-      if (chave.endsWith("_" + u)) {
-        const prefixo = chave.slice(0, -u.length);
-        const url = env[chave];
-        const token = env[prefixo + t];
-        if (url && token) return { url, token };
-      }
-    }
+    let par: string | null = null;
+    if (chave.endsWith("REST_API_URL")) par = chave.slice(0, -"REST_API_URL".length) + "REST_API_TOKEN";
+    else if (chave.endsWith("REDIS_REST_URL")) par = chave.slice(0, -"REDIS_REST_URL".length) + "REDIS_REST_TOKEN";
+    if (par && env[chave] && env[par]) return { url: env[chave]!, token: env[par]! };
   }
   return null;
 }
@@ -156,7 +153,9 @@ export function armazenamento(): Armazenamento {
     g.__madDb = new Memoria();
   } else {
     // Diagnóstico de configuração: só NOMES de variáveis ligadas a banco, nunca valores.
-    const nomes = Object.keys(process.env).filter((k) => /REDIS|KV_|UPSTASH|STORAGE/i.test(k));
+    const nomes = Object.keys(process.env).filter(
+      (k) => !/^(VERCEL|NEXT|NODE|AWS|LAMBDA|PATH|HOME|LANG|TZ|PWD)/.test(k) && /REDIS|KV|UPSTASH|STORAGE|REST|_URL$|_TOKEN$/i.test(k),
+    );
     console.warn("redis ausente; variaveis de banco presentes:", nomes.length ? nomes.join(",") : "nenhuma");
     throw new ArmazenamentoIndisponivel("Redis não configurado");
   }
